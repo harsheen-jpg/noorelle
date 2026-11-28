@@ -37,7 +37,7 @@ import {
   RingConfig,
   SiteContent,
 } from '../types';
-import { fileToDataUrl } from '../utils/mediaStore';
+import { fileToDataUrl, getAllMediaMap } from '../utils/mediaStore';
 import { ResilientImage } from './ResilientImage';
 
 interface AdminStudioProps {
@@ -578,6 +578,27 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  const handleExportLiveSite = async () => {
+    const latestMedia = await getAllMediaMap();
+    const mergedMedia = { ...mediaMap, ...latestMedia };
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      siteContent,
+      products,
+      mediaMap: mergedMedia,
+    };
+    const json = JSON.stringify(payload);
+    const blob = new Blob([json], { type: 'application/json' });
+    const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'studio-overrides.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    flashNotice(`Downloaded studio-overrides.json (${sizeMb} MB) — upload to public/ on GitHub.`);
+  };
+
   return (
     <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 lg:px-12">
       {/* Header */}
@@ -598,6 +619,13 @@ export const AdminStudio: React.FC<AdminStudioProps> = ({
               {savedNotice}
             </span>
           )}
+          <button
+            onClick={handleExportLiveSite}
+            className="inline-flex items-center gap-1.5 bg-[#3F2622] px-3.5 py-2 text-xs font-medium text-[#FAF8F6] transition-colors hover:bg-[#2A1916]"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export Live Site File
+          </button>
           <button
             onClick={handleExportJson}
             className="inline-flex items-center gap-1.5 border border-[#3F2622]/30 bg-white px-3.5 py-2 text-xs font-medium text-[#3F2622] hover:border-[#3F2622]"

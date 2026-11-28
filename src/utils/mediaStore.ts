@@ -5,6 +5,8 @@ const SITE_CONTENT_KEY = 'noorelle_site_content_v1';
 const PRODUCTS_KEY = 'noorelle_products_v1';
 const CURATED_V3_SEEDED_KEY = 'noorelle_curated_v3_seeded';
 const LGD_PRICING_V4_KEY = 'noorelle_lgd_pricing_v4';
+const LOCAL_EDITED_AT_KEY = 'noorelle_local_edited_at';
+const OVERRIDE_APPLIED_AT_KEY = 'noorelle_override_applied_at';
 const DB_NAME = 'noorelle_media_db';
 const DB_VERSION = 1;
 const STORE_MEDIA = 'media_blobs';
@@ -32,7 +34,14 @@ export async function saveMediaDataUrl(key: string, dataUrl: string): Promise<vo
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_MEDIA, 'readwrite');
     tx.objectStore(STORE_MEDIA).put(dataUrl, key);
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => {
+      try {
+        localStorage.setItem(LOCAL_EDITED_AT_KEY, String(Date.now()));
+      } catch {
+        // Ignore storage errors
+      }
+      resolve();
+    };
     tx.onerror = () => reject(tx.error);
   });
 }
@@ -57,7 +66,14 @@ export async function deleteMediaDataUrl(key: string): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_MEDIA, 'readwrite');
       tx.objectStore(STORE_MEDIA).delete(key);
-      tx.oncomplete = () => resolve();
+      tx.oncomplete = () => {
+        try {
+          localStorage.setItem(LOCAL_EDITED_AT_KEY, String(Date.now()));
+        } catch {
+          // Ignore storage errors
+        }
+        resolve();
+      };
       tx.onerror = () => reject(tx.error);
     });
   } catch {
@@ -164,6 +180,7 @@ export function loadSiteContentSync(): SiteContent {
 
 export function saveSiteContentSync(content: SiteContent): void {
   localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(content));
+  localStorage.setItem(LOCAL_EDITED_AT_KEY, String(Date.now()));
 }
 
 export function loadProductsSync(): Product[] {
@@ -238,11 +255,57 @@ export function loadProductsSync(): Product[] {
 
 export function saveProductsSync(products: Product[]): void {
   localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+  localStorage.setItem(LOCAL_EDITED_AT_KEY, String(Date.now()));
+}
+
+export function shouldApplyPublishedOverride(
+  overrideExportedAt: string | undefined,
+  existingMediaCount: number
+): boolean {
+  try {
+    const appliedAt = localStorage.getItem(OVERRIDE_APPLIED_AT_KEY);
+    const localEditedAt = localStorage.getItem(LOCAL_EDITED_AT_KEY);
+    const hasLegacyLocalEdits =
+      !appliedAt &&
+      (localStorage.getItem(SITE_CONTENT_KEY) !== null ||
+        localStorage.getItem(PRODUCTS_KEY) !== null ||
+        existingMediaCount > 0);
+
+    if (hasLegacyLocalEdits) {
+      return false;
+    }
+
+    if (localEditedAt && overrideExportedAt) {
+      const localMs = Number(localEditedAt);
+      const overrideMs = Date.parse(overrideExportedAt);
+      if (!Number.isNaN(localMs) && !Number.isNaN(overrideMs) && localMs > overrideMs) {
+        return false;
+      }
+    }
+
+    if (appliedAt && overrideExportedAt && appliedAt === overrideExportedAt) {
+      return false;
+    }
+
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function markPublishedOverrideApplied(exportedAt?: string): void {
+  try {
+    localStorage.setItem(OVERRIDE_APPLIED_AT_KEY, exportedAt || String(Date.now()));
+  } catch {
+    // Ignore storage errors
+  }
 }
 
 export async function resetAllStoreData(): Promise<{ content: SiteContent; products: Product[] }> {
   localStorage.removeItem(SITE_CONTENT_KEY);
   localStorage.removeItem(PRODUCTS_KEY);
+  localStorage.removeItem(LOCAL_EDITED_AT_KEY);
+  localStorage.removeItem(OVERRIDE_APPLIED_AT_KEY);
   localStorage.setItem(CURATED_V3_SEEDED_KEY, '1');
   localStorage.setItem(LGD_PRICING_V4_KEY, '1');
   await clearAllMedia();

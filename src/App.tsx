@@ -24,11 +24,13 @@ import {
   getCustomGlb,
   loadProductsSync,
   loadSiteContentSync,
+  markPublishedOverrideApplied,
   resetAllStoreData,
   saveCustomGlb,
   saveMediaDataUrl,
   saveProductsSync,
   saveSiteContentSync,
+  shouldApplyPublishedOverride,
 } from './utils/mediaStore';
 
 export default function App() {
@@ -49,13 +51,50 @@ export default function App() {
   const [bagItems, setBagItems] = useState<BagItem[]>([]);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Hydrate persisted IndexedDB images & optional custom .glb on mount
+  // Hydrate persisted IndexedDB images, optional custom .glb, and published /studio-overrides.json on mount
   useEffect(() => {
+    let cancelled = false;
     (async () => {
       const [loadedMedia, loadedGlb] = await Promise.all([getAllMediaMap(), getCustomGlb()]);
+      if (cancelled) return;
       setMediaMap(loadedMedia);
       setUploadedAdminGlb(loadedGlb);
+
+      try {
+        const res = await fetch('/studio-overrides.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) return;
+        const override = (await res.json()) as {
+          exportedAt?: string;
+          siteContent?: SiteContent;
+          products?: Product[];
+          mediaMap?: Record<string, string>;
+        };
+        if (
+          cancelled ||
+          !override ||
+          !shouldApplyPublishedOverride(override.exportedAt, Object.keys(loadedMedia).length)
+        ) {
+          return;
+        }
+        if (override.siteContent) {
+          setSiteContent(override.siteContent);
+        }
+        if (Array.isArray(override.products) && override.products.length > 0) {
+          setProducts(override.products);
+        }
+        if (override.mediaMap && typeof override.mediaMap === 'object') {
+          setMediaMap({ ...override.mediaMap, ...loadedMedia });
+        }
+        markPublishedOverrideApplied(override.exportedAt);
+      } catch {
+        // Optional published override file not present; keep built-in defaults
+      }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const showToast = (msg: string) => {
