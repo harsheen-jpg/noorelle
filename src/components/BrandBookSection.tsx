@@ -107,10 +107,10 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
           </div>
         </div>
 
-        {/* Band 3: Light Blush Editorial Split (Text Left / Framed Image Right) */}
+        {/* Band 3: Light Blush Editorial Split (Space/Text Left · Framed Image Right) */}
         {firstTemplate && (
           <div className="grid grid-cols-1 items-center border border-[#3F2622]/12 bg-[#F6E4DB] text-[#3F2622] md:grid-cols-12">
-            <div className="flex flex-col justify-center px-6 py-8 sm:px-10 md:col-span-5 lg:px-12">
+            <div className="hidden flex-col justify-center px-6 py-8 sm:px-10 md:col-span-5 md:flex lg:px-12">
               {firstTemplate.title && (
                 <h3 className="font-serif text-3xl font-medium leading-tight text-[#3F2622] [text-wrap:balance] sm:text-4xl">
                   {firstTemplate.title}
@@ -122,37 +122,33 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
                 </p>
               )}
             </div>
-            <div className="p-5 sm:p-7 md:col-span-7">
-              <div className="border border-[#3F2622]/12 bg-[#FAF8F6] p-2.5 shadow-sm">
-                <div className="aspect-[16/15] w-full overflow-hidden bg-[#EFE6E1]">
-                  <ResilientImage
-                    src={mediaMap[firstTemplate.id] || firstTemplate.imageUrl}
-                    alt={firstTemplate.title || siteContent.brandName}
-                    fallbackTitle={firstTemplate.title || siteContent.brandName}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
+            <div className="flex justify-center p-5 sm:p-8 md:col-span-7 md:justify-end">
+              <div className="w-fit max-w-full border border-[#3F2622]/12 bg-[#FAF8F6] p-2.5 shadow-sm">
+                <ResilientImage
+                  src={mediaMap[firstTemplate.id] || firstTemplate.imageUrl}
+                  alt={firstTemplate.title || siteContent.brandName}
+                  fallbackTitle={firstTemplate.title || siteContent.brandName}
+                  className="block max-h-[500px] w-auto max-w-full object-contain"
+                />
               </div>
             </div>
           </div>
         )}
 
-        {/* Band 4: Deep Chocolate Editorial Split (Framed Image Left / Text Right) */}
+        {/* Band 4: Deep Chocolate Editorial Split (Framed Image Left · Space/Text Right) */}
         {secondTemplate && (
           <div className="grid grid-cols-1 items-center border border-[#3F2622]/12 bg-[#3F2622] text-[#FAF8F6] md:grid-cols-12">
-            <div className="p-5 sm:p-7 md:col-span-7">
-              <div className="border border-[#EBC9BA]/25 bg-[#FAF8F6] p-2.5 shadow-sm">
-                <div className="aspect-[4/3] w-full overflow-hidden bg-white">
-                  <ResilientImage
-                    src={mediaMap[secondTemplate.id] || secondTemplate.imageUrl}
-                    alt={secondTemplate.title || siteContent.brandName}
-                    fallbackTitle={secondTemplate.title || siteContent.brandName}
-                    className="h-full w-full object-contain"
-                  />
-                </div>
+            <div className="flex justify-center p-5 sm:p-8 md:col-span-7 md:justify-start">
+              <div className="w-fit max-w-full border border-[#EBC9BA]/25 bg-[#FAF8F6] p-2.5 shadow-sm">
+                <ResilientImage
+                  src={mediaMap[secondTemplate.id] || secondTemplate.imageUrl}
+                  alt={secondTemplate.title || siteContent.brandName}
+                  fallbackTitle={secondTemplate.title || siteContent.brandName}
+                  className="block max-h-[480px] w-auto max-w-full object-contain"
+                />
               </div>
             </div>
-            <div className="flex flex-col justify-center px-6 py-10 sm:px-10 md:col-span-5 lg:px-12">
+            <div className="hidden flex-col justify-center px-6 py-10 sm:px-10 md:col-span-5 md:flex lg:px-12">
               {secondTemplate.title && (
                 <h3 className="font-serif text-3xl font-medium leading-tight text-white [text-wrap:balance] sm:text-4xl">
                   {secondTemplate.title}
@@ -167,29 +163,31 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
           </div>
         )}
 
-        {/* Band 5: Light Blush Centered Framed Portrait Showcase */}
+        {/* Band 5: Light Blush Editorial Split (Space/Text Left · Framed Image Right) */}
         {thirdTemplate && (
-          <div className="border border-[#3F2622]/12 bg-[#F6E4DB] px-6 py-10 text-center text-[#3F2622] sm:px-12 sm:py-12">
-            <div className="mx-auto max-w-[460px] overflow-hidden border border-[#3F2622]/12 bg-[#FAF8F6] p-2.5 shadow-sm">
-              <div className="aspect-[3/4] w-full overflow-hidden bg-[#EFE6E1]">
+          <div className="grid grid-cols-1 items-center border border-[#3F2622]/12 bg-[#F6E4DB] text-[#3F2622] md:grid-cols-12">
+            <div className="hidden flex-col justify-center px-6 py-8 sm:px-10 md:col-span-5 md:flex lg:px-12">
+              {thirdTemplate.title && (
+                <h3 className="font-serif text-3xl font-medium leading-tight text-[#3F2622] [text-wrap:balance] sm:text-4xl">
+                  {thirdTemplate.title}
+                </h3>
+              )}
+              {thirdTemplate.caption && (
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#3F2622]/85">
+                  {thirdTemplate.caption}
+                </p>
+              )}
+            </div>
+            <div className="flex justify-center p-5 sm:p-8 md:col-span-7 md:justify-end">
+              <div className="w-fit max-w-full border border-[#3F2622]/12 bg-[#FAF8F6] p-2.5 shadow-sm">
                 <ResilientImage
                   src={mediaMap[thirdTemplate.id] || thirdTemplate.imageUrl}
                   alt={thirdTemplate.title || siteContent.brandName}
                   fallbackTitle={thirdTemplate.title || siteContent.brandName}
-                  className="h-full w-full object-contain"
+                  className="block max-h-[500px] w-auto max-w-full object-contain"
                 />
               </div>
             </div>
-            {thirdTemplate.title && (
-              <h3 className="mt-7 font-serif text-3xl font-medium text-[#3F2622] [text-wrap:balance] sm:text-4xl">
-                {thirdTemplate.title}
-              </h3>
-            )}
-            {thirdTemplate.caption && (
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#3F2622]/85">
-                {thirdTemplate.caption}
-              </p>
-            )}
           </div>
         )}
 
@@ -203,7 +201,7 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
                 dark ? 'bg-[#3F2622] text-[#FAF8F6]' : 'bg-[#F6E4DB] text-[#3F2622]'
               }`}
             >
-              <div className="flex flex-col justify-center px-6 py-10 sm:px-10 md:col-span-5 lg:px-12">
+              <div className="hidden flex-col justify-center px-6 py-10 sm:px-10 md:col-span-5 md:flex lg:px-12">
                 {tpl.title && (
                   <h3
                     className={`font-serif text-3xl font-medium leading-tight [text-wrap:balance] sm:text-4xl ${
@@ -223,20 +221,18 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
                   </p>
                 )}
               </div>
-              <div className="p-5 sm:p-7 md:col-span-7">
+              <div className="flex justify-center p-5 sm:p-8 md:col-span-7 md:justify-end">
                 <div
-                  className={`border bg-[#FAF8F6] p-2.5 shadow-sm ${
+                  className={`w-fit max-w-full border bg-[#FAF8F6] p-2.5 shadow-sm ${
                     dark ? 'border-[#EBC9BA]/25' : 'border-[#3F2622]/12'
                   }`}
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#EFE6E1]">
-                    <ResilientImage
-                      src={mediaMap[tpl.id] || tpl.imageUrl}
-                      alt={tpl.title || siteContent.brandName}
-                      fallbackTitle={tpl.title || siteContent.brandName}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
+                  <ResilientImage
+                    src={mediaMap[tpl.id] || tpl.imageUrl}
+                    alt={tpl.title || siteContent.brandName}
+                    fallbackTitle={tpl.title || siteContent.brandName}
+                    className="block max-h-[480px] w-auto max-w-full object-contain"
+                  />
                 </div>
               </div>
             </div>
