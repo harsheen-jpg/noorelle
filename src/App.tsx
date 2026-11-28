@@ -85,7 +85,7 @@ export default function App() {
           setProducts(override.products);
         }
         if (override.mediaMap && typeof override.mediaMap === 'object') {
-          setMediaMap({ ...override.mediaMap, ...loadedMedia });
+          setMediaMap({ ...loadedMedia, ...override.mediaMap });
         }
         markPublishedOverrideApplied(override.exportedAt);
       } catch {

@@ -260,20 +260,11 @@ export function saveProductsSync(products: Product[]): void {
 
 export function shouldApplyPublishedOverride(
   overrideExportedAt: string | undefined,
-  existingMediaCount: number
+  _existingMediaCount: number
 ): boolean {
   try {
     const appliedAt = localStorage.getItem(OVERRIDE_APPLIED_AT_KEY);
     const localEditedAt = localStorage.getItem(LOCAL_EDITED_AT_KEY);
-    const hasLegacyLocalEdits =
-      !appliedAt &&
-      (localStorage.getItem(SITE_CONTENT_KEY) !== null ||
-        localStorage.getItem(PRODUCTS_KEY) !== null ||
-        existingMediaCount > 0);
-
-    if (hasLegacyLocalEdits) {
-      return false;
-    }
 
     if (localEditedAt && overrideExportedAt) {
       const localMs = Number(localEditedAt);
