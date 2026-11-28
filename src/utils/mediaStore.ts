@@ -263,7 +263,6 @@ export function shouldApplyPublishedOverride(
   _existingMediaCount: number
 ): boolean {
   try {
-    const appliedAt = localStorage.getItem(OVERRIDE_APPLIED_AT_KEY);
     const localEditedAt = localStorage.getItem(LOCAL_EDITED_AT_KEY);
 
     if (localEditedAt && overrideExportedAt) {
@@ -272,10 +271,6 @@ export function shouldApplyPublishedOverride(
       if (!Number.isNaN(localMs) && !Number.isNaN(overrideMs) && localMs > overrideMs) {
         return false;
       }
-    }
-
-    if (appliedAt && overrideExportedAt && appliedAt === overrideExportedAt) {
-      return false;
     }
 
     return true;
@@ -289,6 +284,44 @@ export function markPublishedOverrideApplied(exportedAt?: string): void {
     localStorage.setItem(OVERRIDE_APPLIED_AT_KEY, exportedAt || String(Date.now()));
   } catch {
     // Ignore storage errors
+  }
+}
+
+export async function persistPublishedOverride(override: {
+  exportedAt?: string;
+  siteContent?: SiteContent;
+  products?: Product[];
+  mediaMap?: Record<string, string>;
+}): Promise<void> {
+  try {
+    if (override.siteContent) {
+      localStorage.setItem(SITE_CONTENT_KEY, JSON.stringify(override.siteContent));
+    }
+    if (Array.isArray(override.products) && override.products.length > 0) {
+      localStorage.setItem(CURATED_V3_SEEDED_KEY, '1');
+      localStorage.setItem(LGD_PRICING_V4_KEY, '1');
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(override.products));
+    }
+    if (override.mediaMap && typeof override.mediaMap === 'object') {
+      const entries = Object.entries(override.mediaMap);
+      if (entries.length > 0) {
+        const db = await openDb();
+        await new Promise<void>((resolve, reject) => {
+          const tx = db.transaction(STORE_MEDIA, 'readwrite');
+          const store = tx.objectStore(STORE_MEDIA);
+          for (const [key, value] of entries) {
+            if (typeof value === 'string' && value.length > 0) {
+              store.put(value, key);
+            }
+          }
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+    }
+    markPublishedOverrideApplied(override.exportedAt);
+  } catch {
+    // Ignore storage errors; React state is already hydrated
   }
 }
 

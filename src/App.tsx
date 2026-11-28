@@ -24,7 +24,7 @@ import {
   getCustomGlb,
   loadProductsSync,
   loadSiteContentSync,
-  markPublishedOverrideApplied,
+  persistPublishedOverride,
   resetAllStoreData,
   saveCustomGlb,
   saveMediaDataUrl,
@@ -64,7 +64,7 @@ export default function App() {
         const res = await fetch('/studio-overrides.json', { cache: 'no-store' });
         if (!res.ok) return;
         const contentType = res.headers.get('content-type') || '';
-        if (!contentType.includes('application/json')) return;
+        if (contentType.includes('text/html')) return;
         const override = (await res.json()) as {
           exportedAt?: string;
           siteContent?: SiteContent;
@@ -87,7 +87,7 @@ export default function App() {
         if (override.mediaMap && typeof override.mediaMap === 'object') {
           setMediaMap({ ...loadedMedia, ...override.mediaMap });
         }
-        markPublishedOverrideApplied(override.exportedAt);
+        await persistPublishedOverride(override);
       } catch {
         // Optional published override file not present; keep built-in defaults
       }
