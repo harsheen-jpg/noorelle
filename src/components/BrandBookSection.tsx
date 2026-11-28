@@ -29,7 +29,7 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
     >
       <div className="mx-auto max-w-[1200px] space-y-5 px-4 sm:space-y-6 sm:px-8">
         {/* Band 1: Atmospheric Top Title Banner */}
-        <div className="relative flex min-h-[240px] items-center justify-center overflow-hidden bg-[#1D1210] px-6 py-14 text-center sm:min-h-[300px] lg:min-h-[340px]">
+        <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden bg-[#1D1210] px-6 py-16 text-center sm:min-h-[320px] lg:min-h-[360px]">
           <ResilientImage
             src={bannerSrc}
             alt={siteContent.brandName}
@@ -37,7 +37,11 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-b from-[#1A100E]/55 via-[#1A100E]/65 to-[#1A100E]/75"
+            className="absolute inset-0 bg-gradient-to-b from-[#1A100E]/50 via-[#1A100E]/60 to-[#1A100E]/75"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute inset-4 border border-[#EBC9BA]/25 sm:inset-5"
             aria-hidden="true"
           />
           <div className="relative z-10 max-w-2xl">
@@ -50,41 +54,51 @@ export const BrandBookSection: React.FC<BrandBookSectionProps> = ({
           </div>
         </div>
 
-        {/* Band 2: Brand Logo & Brand Intro (Deep Chocolate) */}
-        <div className="grid grid-cols-1 items-center bg-[#3A2420] text-[#FAF8F6] lg:grid-cols-12">
-          <div className="flex items-center justify-center p-8 sm:p-12 lg:col-span-5">
-            <ResilientImage
-              src={logoSrc}
-              alt={`${siteContent.brandName} — ${siteContent.tagline}`}
-              fallbackTitle={siteContent.brandName}
-              className="max-h-[260px] w-full object-contain sm:max-h-[300px]"
-            />
+        {/* Band 2: Brand Logo Seal & Brand Introduction (Warm Ivory Editorial Contrast) */}
+        <div className="grid grid-cols-1 items-center border border-[#3F2622]/12 bg-[#FAF8F6] text-[#1E1513] lg:grid-cols-12">
+          <div className="flex items-center justify-center p-6 sm:p-10 lg:col-span-5 lg:border-r lg:border-[#3F2622]/10">
+            <div className="w-full max-w-[290px] border border-[#3F2622]/15 bg-[#3A2420] p-3 shadow-sm">
+              <div className="aspect-square w-full overflow-hidden border border-[#EBC9BA]/25 bg-[#3A2420]">
+                <ResilientImage
+                  src={logoSrc}
+                  alt={`${siteContent.brandName} — ${siteContent.tagline}`}
+                  fallbackTitle={siteContent.brandName}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-col justify-center px-6 pt-2 pb-10 sm:px-12 sm:pb-12 lg:col-span-7 lg:py-12 lg:pr-14 lg:pl-4">
-            <h2 className="font-serif text-3xl font-medium tracking-[0.14em] text-white sm:text-4xl">
-              {siteContent.brandName}
-            </h2>
-            <p className="mt-1.5 font-serif text-xl italic text-[#EBC9BA]">
-              {siteContent.tagline}
+          <div className="flex flex-col justify-center px-6 pt-2 pb-10 sm:px-12 sm:pb-12 lg:col-span-7 lg:py-12 lg:pr-14 lg:pl-12">
+            <p className="text-[11px] font-medium tracking-[0.22em] text-[#3F2622]/65 uppercase">
+              {siteContent.brandCategory}
             </p>
-            <p className="mt-5 max-w-xl text-sm leading-[1.8] text-[#FAF8F6]/85 sm:text-base">
+            <h2 className="mt-2.5 font-serif text-3xl font-medium leading-tight tracking-tight text-[#1E1513] [text-wrap:balance] sm:text-4xl">
+              The House of {siteContent.brandName}
+            </h2>
+            <div className="mt-3 h-[1px] w-12 bg-[#3F2622]/25" aria-hidden="true" />
+            <p className="mt-5 max-w-xl text-sm leading-[1.85] text-[#3F2622]/85 sm:text-base">
               {siteContent.brandOverview}
             </p>
+            {siteContent.brandPositioning && (
+              <p className="mt-4 text-xs tracking-[0.08em] text-[#3F2622]/60">
+                {siteContent.brandPositioning}
+              </p>
+            )}
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => onNavigate('ar')}
-                className="inline-flex min-h-[44px] items-center gap-2 bg-[#EBC9BA] px-5 py-2.5 text-xs font-medium tracking-[0.12em] text-[#3F2622] uppercase transition-colors hover:bg-white whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] items-center gap-2 bg-[#3F2622] px-5 py-2.5 text-xs font-medium tracking-[0.12em] text-[#FAF8F6] uppercase transition-colors hover:bg-[#2A1916] whitespace-nowrap shrink-0"
               >
-                <Camera className="h-4 w-4" />
+                <Camera className="h-4 w-4 text-[#EBC9BA]" />
                 Try On in AR
               </button>
               <button
                 onClick={() => onNavigate('customizer')}
-                className="inline-flex min-h-[44px] items-center gap-2 border border-[#EBC9BA]/45 px-5 py-2.5 text-xs font-medium tracking-[0.12em] text-[#FAF8F6] uppercase transition-colors hover:border-[#EBC9BA] hover:bg-[#EBC9BA]/15 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] items-center gap-2 border border-[#3F2622]/30 bg-white px-5 py-2.5 text-xs font-medium tracking-[0.12em] text-[#3F2622] uppercase transition-colors hover:border-[#3F2622] hover:bg-[#F6E4DB]/40 whitespace-nowrap shrink-0"
               >
-                <Sparkles className="h-4 w-4 text-[#EBC9BA]" />
+                <Sparkles className="h-4 w-4 text-[#3F2622]" />
                 Design Your Ring
               </button>
             </div>
